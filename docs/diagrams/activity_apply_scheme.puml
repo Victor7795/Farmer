@@ -1,0 +1,62 @@
+@startuml
+skinparam linetype ortho
+skinparam activity {
+  StartColor #4caf50
+  BarColor #4caf50
+  EndColor #f44336
+}
+
+title Apply for Scheme – Activity Diagram
+
+partition "User" {
+  start
+  :Open Scheme Details screen;
+}
+
+partition "App UI" {
+  :Display title, dept, eligibility, year, benefits;
+}
+
+partition "App UI" {
+  if (Eligible?) then (No)
+    :Show message "Not Eligible";
+    stop
+  else (Yes)
+    :Tap "Apply" button;
+    :Open Apply Form (stepper);
+    :Fill form data; 
+    :Attach required documents;
+
+    ' Validation loop
+    while (Validation OK?) is (No)
+      :Validate inputs (required fields, file size/type);
+      :Show validation errors;
+      :Correct inputs;
+    endwhile (Yes)
+
+    :Create Application payload;
+  endif
+}
+
+partition "Firestore" {
+  :Write applications/{appId}
+  { userId, schemeId, dept, year,
+    status="submitted", formData,
+    documents[], createdAt };
+}
+
+partition "App UI" {
+  while (Write successful?) is (No)
+    :Show error message;
+    if (Retry?) then (No)
+      stop
+    else (Yes)
+      :Retry submission;
+      ' attempt write again
+    endif
+  endwhile (Yes)
+  :Show success toast/dialog;
+  :Add to "My Applications" list;
+  stop
+}
+@enduml

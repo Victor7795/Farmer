@@ -1,0 +1,13 @@
+@startsalt
+{+
+{T} notifications
+^ Field ^ Type ^ Req ^ Constraints / Enum ^ Example ^
+| userId | string | yes | ref users/{uid} | uid_abc |
+| type | string | yes | enum: system, application, advisory, alert | application |
+| title | string | yes |  | Application Submitted |
+| body | string | yes |  | Your application was submitted successfully. |
+| target | map | no | {applicationId, schemeId} | { applicationId: "app_001" } |
+| read | boolean | yes | default false | false |
+| createdAt | timestamp | yes | server set |  |
+}
+@endsalt

@@ -1,0 +1,10 @@
+@startsalt
+{+
+{T} departments
+^ Field ^ Type ^ Req ^ Constraints / Enum ^ Example ^
+| name | string | yes |  | Agriculture Dept |
+| code | string | yes | unique | DOA |
+| contact | string | no |  | +91-79-xxxxxxx |
+| active | boolean | yes |  | true |
+}
+@endsalt

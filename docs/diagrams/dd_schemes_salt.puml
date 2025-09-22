@@ -1,0 +1,17 @@
+@startsalt
+{+
+{T} schemes
+^ Field ^ Type ^ Req ^ Constraints / Enum ^ Example ^
+| title | string | yes |  | Drip Irrigation Subsidy |
+| dept | string | yes | ref departments.code | DOA |
+| eligibility | string | yes |  | Small/Marginal farmers… |
+| benefits | string | yes |  | Up to 50% subsidy |
+| requiredDocuments | string[] | yes |  | ["Aadhaar","Bank Passbook"] |
+| status | string | yes | enum: active, inactive, archived | active |
+| year | number | yes | e.g., 2025 | 2025 |
+| startDate | timestamp | no |  |  |
+| endDate | timestamp | no |  |  |
+| createdAt | timestamp | yes | server set |  |
+| updatedAt | timestamp | yes | server set |  |
+}
+@endsalt

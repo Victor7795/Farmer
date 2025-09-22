@@ -1,0 +1,55 @@
+@startuml
+skinparam linetype ortho
+skinparam activity {
+  StartColor #4caf50
+  BarColor #4caf50
+  EndColor #f44336
+}
+
+title KhedutSahay – End-to-End Activity (Simplified)
+
+legend left
+Start → Register/Login → Select Feature → Feature-specific steps (Advisory, Prices,
+Weather, Schemes) → Notifications → Loop back to Select Feature or Exit.
+endlegend
+
+start
+:Farmer opens the Khedut app;
+
+if (Registered?) then (yes)
+  :Enter credentials;
+else (no)
+  :Register as a new user;
+endif
+
+repeat
+  :Select Feature;
+
+  if (Feature = Crop Advisory?) then (yes)
+    :Select Crop;
+    :View Advisory;
+    :Apply Recommendations;
+  endif
+
+  if (Feature = Check Market Prices?) then (yes)
+    :Select Crop;
+    :View Local/Regional Prices;
+  endif
+
+  if (Feature = Weather Update?) then (yes)
+    :View Current Weather;
+    :View Forecast;
+  endif
+
+  if (Feature = Government Schemes?) then (yes)
+    :View Available Schemes;
+    :Apply/Save;
+  endif
+
+  :Receive Notifications & Alerts;
+repeat while (Continue?) is (yes)
+
+:Exit app;
+stop
+
+@enduml

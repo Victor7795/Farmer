@@ -1,0 +1,16 @@
+@startsalt
+{+
+{T} applications
+^ Field ^ Type ^ Req ^ Constraints / Enum ^ Example ^
+| userId | string | yes | ref users/{uid} | uid_abc |
+| schemeId | string | yes | ref schemes/{schemeId} | scheme123 |
+| dept | string | yes | denorm from scheme | DOA |
+| year | number | yes | denorm from scheme | 2025 |
+| status | string | yes | enum: draft, submitted, under_review, verified, rejected, approved, disbursed | submitted |
+| formData | map | yes | dynamic; validated by UI | { irrigatedArea: 2 } |
+| documents | map[] | no | {name,url,type,size} | see md |
+| history | map[] | no | {status,note,changedAt,changedBy} | see md |
+| createdAt | timestamp | yes | server set |  |
+| updatedAt | timestamp | yes | server set |  |
+}
+@endsalt

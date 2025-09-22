@@ -1,0 +1,10 @@
+@startsalt
+{+
+{T} marketInfo
+^ Field ^ Type ^ Req ^ Constraints / Enum ^ Example ^
+| cropName | string | yes |  | cotton |
+| locationId | string | no | or district/state fields |  |
+| date | timestamp | yes | date granularity | 2025-09-18 |
+| price | number | yes | unit: per quintal/kg | 7250 |
+}
+@endsalt

@@ -1,0 +1,14 @@
+@startuml
+autonumber
+actor User as U
+participant "App UI" as UI
+database "Firestore" as FS
+
+U -> UI: Open Scheme Details
+UI -> UI: Show details (title, dept, eligibility, year)
+U -> UI: Tap "Apply"
+UI -> UI: Validate eligibility / inputs
+UI -> FS: applications/{appId} -> create { userId, schemeId, dept, year, status: submitted, createdAt }
+FS --> UI: Write OK
+UI -> U: Show success + add to "My Applications"
+@enduml

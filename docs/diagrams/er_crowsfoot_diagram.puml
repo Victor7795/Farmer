@@ -1,0 +1,97 @@
+@startuml
+' ER-style diagram with crow's foot notation to make 1..*, M:N explicit
+left to right direction
+skinparam linetype ortho
+
+entity "Location" as Location {
+  *locationId : string <<PK>>
+  --
+  name : string
+  district : string
+  state : string
+  latitude : double
+  longitude : double
+}
+
+entity "Farmer" as Farmer {
+  *farmerId : string <<PK>>
+  --
+  firstName : string
+  lastName : string
+  mobile : string
+  aadhaar : string
+  address : string
+  landSize : double
+  locationId : string <<FK>>
+}
+
+entity "Scheme" as Scheme {
+  *schemeId : string <<PK>>
+  --
+  name : string
+  department : string
+  description : string
+  eligibilityCriteria : string
+  subsidyAmount : double
+  startDate : date
+  endDate : date
+}
+
+entity "Application" as Application {
+  *applicationId : string <<PK>>
+  --
+  farmerId : string <<FK>>
+  schemeId : string <<FK>>
+  submittedDate : datetime
+  status : string
+  documents : string[]
+  verifiedBy : string <<FK>>
+  verificationDate : datetime
+  remarks : string
+}
+
+entity "VerificationOfficer" as Officer {
+  *officerId : string <<PK>>
+  --
+  name : string
+  role : string
+}
+
+entity "MarketInfo" as MarketInfo {
+  *marketInfoId : string <<PK>>
+  --
+  cropName : string
+  locationId : string <<FK>>
+  date : date
+  price : double
+}
+
+entity "WeatherInfo" as WeatherInfo {
+  *weatherInfoId : string <<PK>>
+  --
+  locationId : string <<FK>>
+  date : date
+  forecast : string
+  temperature : double
+  humidity : double
+}
+
+'==================== Relationships (crow's foot) ====================
+' Location 1 -- 0..* Farmer/MarketInfo/WeatherInfo
+Location ||--o{ Farmer : located in
+Location ||--o{ MarketInfo : market data
+Location ||--o{ WeatherInfo : weather data
+
+' Farmer 1 -- 0..* Applications
+Farmer ||--o{ Application : submits
+
+' Scheme 1 -- 0..* Applications
+Scheme ||--o{ Application : applied for
+
+' Officer 1 -- 0..* Applications (verification)
+Officer ||--o{ Application : verifies
+
+' Many-to-Many Farmer <-> Scheme via Application (implicit)
+' Farmer ||--o{ Application }o--|| Scheme
+
+@enduml

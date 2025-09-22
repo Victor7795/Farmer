@@ -1,0 +1,177 @@
+@startuml
+skinparam linetype ortho
+skinparam activity {
+  StartColor #4caf50
+  BarColor #4caf50
+  EndColor #f44336
+}
+
+title KhedutSahay – Simplified End-to-End Activity Diagram
+
+legend left
+Layout inspired by user's example: start → registration/login → select feature →
+feature-specific steps (Crop Advisory, Market Prices, Weather, Govt Schemes) →
+notifications → loop back or exit.
+endlegend
+
+start
+:Farmer opens the Khedut app;
+
+if (Registered?) then (yes)
+  :Enter credentials;
+else (no)
+  :Register as a new user;
+endif
+
+repeat
+  :Select Feature;
+
+  if (Feature = Crop Advisory?) then (yes)
+    :Select Crop;
+    :View Advisory;
+    :Apply Recommendations;
+    :Retry login;
+  endwhile (Yes)
+}
+
+partition "App UI" {
+  :Show Dashboard;
+}
+
+partition "Firestore" {
+  fork
+    :Fetch user profile (users/{userId});
+  fork again
+    :Fetch recommended schemes (schemes query);
+  fork again
+    :Fetch recent applications (applications query);
+  fork again
+    :Fetch notifications (notifications query);
+  end fork
+}
+
+partition "App UI" {
+  :Render dashboard cards (Schemes, Applications, Market, Weather, Notifications);
+}
+
+' ================== Schemes flow ==================
+partition "User" {
+  :Open Schemes List;
+}
+partition "App UI" {
+  :Apply filters (dept, year, eligibility);
+}
+partition "Firestore" {
+  :Query schemes with filters;
+}
+partition "App UI" {
+  :Render scheme list;
+  :Tap a Scheme -> Scheme Detail;
+}
+partition "App UI" {
+  :Show title, dept, eligibility, benefits, required documents;
+  if (Eligible?) then (No)
+    :Show "Not Eligible";
+  else (Yes)
+    :Tap Apply;
+    :Open Apply Form (stepper);
+    :Fill form, attach docs;
+    :Validate inputs;
+  endif
+}
+partition "Storage (Cloud Storage)" {
+  if (Docs to upload?) then (Yes)
+    repeat
+      :Upload files;
+      if (Upload OK?) then (No)
+        :Show upload error;
+        :Retry upload;
+      endif
+    repeat while (Upload OK?) is (No)
+    :Return file URLs;
+  else (No)
+    :Skip uploads;
+  endif
+}
+partition "Firestore" {
+  :Create applications/{appId}
+  { userId, schemeId, status="submitted",
+    formData, documents[], createdAt };
+}
+partition "App UI" {
+  if (Create OK?) then (Yes)
+    :Show success; 
+    :Add to My Applications;
+  else (No)
+    :Show error; Allow Retry/Cancel;
+  endif
+}
+
+' ================== Applications tracking ==================
+partition "User" {
+  :Open My Applications;
+}
+partition "App UI" {
+  :Filter by Year / Department;
+}
+partition "Firestore" {
+  :Query applications by userId + filters;
+}
+partition "App UI" {
+  :Render list with status chips;
+  :Open Application Detail;
+  :Show timeline/history;
+}
+
+' ================== Market Prices ==================
+partition "User" {
+  :Open Market Prices;
+}
+partition "Firestore" {
+  :Query marketInfo by location/crop;
+}
+partition "App UI" {
+  :Render prices table/chart;
+}
+
+' ================== Weather ==================
+partition "User" {
+  :Open Weather Center;
+}
+partition "Firestore" {
+  :Query weatherInfo by location;
+}
+partition "App UI" {
+  :Render forecast + advisories;
+}
+
+' ================== Notifications ==================
+partition "User" {
+  :Open Notifications;
+}
+partition "Firestore" {
+  :Query notifications for user;
+}
+partition "App UI" {
+  :Render list; Mark as read;
+}
+
+' ================== Profile ==================
+partition "User" {
+  :Open Profile;
+  :Update details / language;
+}
+partition "Firestore" {
+  :Update users/{userId};
+}
+partition "App UI" {
+  :Show saved confirmation;
+}
+
+' Exit app
+partition "User" {
+  :Close App;
+  stop
+}
+
+@enduml

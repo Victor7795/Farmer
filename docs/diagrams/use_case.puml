@@ -1,0 +1,92 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #EEF6EE
+  BorderColor #4CAF50
+}
+skinparam actorStyle awesome
+
+actor Farmer
+actor "Scheme Administrator" as Admin
+actor "Market Analyst / Vendor" as Vendor
+actor "Weather Service" as WeatherSvc <<External System>>
+
+rectangle "KhedutSahay App" {
+  ' Authentication (hub)
+  usecase (Register / Login) as UC_AUTH
+  usecase (Sign in with Email/Password) as UC_EMAIL
+  usecase (Sign in with Google) as UC_GOOGLE
+  usecase (Sign in with Phone OTP) as UC_PHONE
+  usecase (Reset Password) as UC_RESET
+  usecase (Sign Out) as UC_SIGNOUT
+
+  ' Farmer features
+  usecase (Browse Schemes) as UC_BROWSE
+  usecase (View Scheme Details) as UC_DETAILS
+  usecase (Apply to Scheme) as UC_APPLY
+  usecase (View My Applications) as UC_MYAPPS
+  usecase (Filter by Department / Year) as UC_FILTER
+  usecase (Manage Profile) as UC_PROFILE
+  usecase (View Market Prices) as UC_MARKET
+  usecase (Get Weather Updates) as UC_WEATHER
+  usecase (Submit Feedback) as UC_FEEDBACK
+
+  ' Admin features
+  usecase (Approve / Reject Applications) as UC_REVIEW
+  usecase (Update Scheme Details) as UC_UPDATE_SCHEME
+  usecase (View Farmer Reports) as UC_REPORTS
+
+  ' Vendor features
+  usecase (Update Market Prices) as UC_UPDATE_PRICES
+  usecase (Provide Commodity Insights) as UC_INSIGHTS
+
+  ' Weather integration
+  usecase (Send Weather Updates) as UC_SEND_WEATHER
+}
+
+' Associations
+Farmer --> UC_AUTH
+Farmer --> UC_BROWSE
+Farmer --> UC_DETAILS
+Farmer --> UC_APPLY
+Farmer --> UC_MYAPPS
+Farmer --> UC_FILTER
+Farmer --> UC_PROFILE
+Farmer --> UC_MARKET
+Farmer --> UC_WEATHER
+Farmer --> UC_FEEDBACK
+Farmer --> UC_SIGNOUT
+
+Admin --> UC_REVIEW
+Admin --> UC_UPDATE_SCHEME
+Admin --> UC_REPORTS
+
+Vendor --> UC_UPDATE_PRICES
+Vendor --> UC_INSIGHTS
+
+WeatherSvc --> UC_SEND_WEATHER
+
+' Authentication options (include into Register/Login)
+UC_AUTH ..> UC_EMAIL : <<include>>
+UC_AUTH ..> UC_GOOGLE : <<include>>
+UC_AUTH ..> UC_PHONE : <<include>>
+UC_AUTH ..> UC_RESET : <<include>>
+
+' Features require authentication (extends)
+UC_BROWSE ..> UC_AUTH : <<extends>>
+UC_DETAILS ..> UC_AUTH : <<extends>>
+UC_APPLY ..> UC_AUTH : <<extends>>
+UC_MYAPPS ..> UC_AUTH : <<extends>>
+UC_FILTER ..> UC_AUTH : <<extends>>
+UC_PROFILE ..> UC_AUTH : <<extends>>
+UC_MARKET ..> UC_AUTH : <<extends>>
+UC_WEATHER ..> UC_AUTH : <<extends>>
+UC_FEEDBACK ..> UC_AUTH : <<extends>>
+
+' Flow relationships
+UC_DETAILS ..> UC_APPLY : <<include>>
+UC_MYAPPS ..> UC_FILTER : <<include>>
+UC_MARKET ..> UC_UPDATE_PRICES : <<include>>
+UC_WEATHER ..> UC_SEND_WEATHER : <<include>>
+@enduml

@@ -1,0 +1,91 @@
+@startuml
+skinparam linetype ortho
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BackgroundColor #ffffff
+  BorderColor #4caf50
+}
+
+title KhedutSahay – Screen-based System Flow Diagram
+
+' Top-level user
+actor "Farmer" as U
+
+package "Mobile App Screens (Flutter)" as App {
+  rectangle "Splash" as Splash
+  rectangle "Auth Wrapper" as AuthWrap
+  rectangle "Login" as Login
+  rectangle "Register" as Register
+  rectangle "Phone OTP" as PhoneOTP
+
+  rectangle "Dashboard" as Dashboard
+
+  package "Schemes" as SchemesPkg {
+    rectangle "Schemes List\n(filters: dept, year)" as SchemesList
+    rectangle "Scheme Detail" as SchemeDetail
+    rectangle "Apply Form\n(stepper + upload)" as ApplyForm
+  }
+
+  package "Applications" as AppsPkg {
+    rectangle "My Applications\n(filter: year/department)" as MyApplications
+    rectangle "Application Detail\n(timeline/status)" as ApplicationDetail
+  }
+
+  rectangle "Market Prices" as Market
+  rectangle "Weather Center" as Weather
+  rectangle "Notifications" as Notifications
+  rectangle "Profile / Settings" as Profile
+}
+
+' Navigation entry
+U --> Splash : Open app
+Splash --> AuthWrap : Init Firebase / check session
+
+' Auth flows
+AuthWrap --> Dashboard : If authenticated
+AuthWrap --> Login : If not authenticated
+Login --> Dashboard : Login success (Email/Google/Phone)
+Login --> Register : Create new account
+Login --> PhoneOTP : Phone login (OTP)
+PhoneOTP --> Dashboard : Verified
+Register --> Dashboard : Registered
+
+' Dashboard to features
+Dashboard --> SchemesList : Open Schemes
+Dashboard --> MyApplications : Open My Applications
+Dashboard --> Market : Open Market Prices
+Dashboard --> Weather : Open Weather Center
+Dashboard --> Notifications : Open Notifications
+Dashboard --> Profile : Open Profile
+
+' Schemes flow
+SchemesList --> SchemeDetail : Select scheme
+SchemeDetail --> ApplyForm : Tap Apply (if eligible)
+ApplyForm --> MyApplications : Submit -> success -> go to list
+ApplyForm --> SchemeDetail : Cancel
+
+' Applications flow
+MyApplications --> ApplicationDetail : Open application
+ApplicationDetail --> MyApplications : Back
+
+' Other features
+Market --> Dashboard : Back
+Weather --> Dashboard : Back
+Notifications --> Dashboard : Back
+Profile --> Dashboard : Back
+
+' Optional deep links
+Notifications ..> ApplicationDetail : Tap status update (deep link)
+
+' Legend
+legend left
+This diagram shows screen-to-screen navigation for the current app:
+- Auth: Login, Register, Phone OTP via Auth Wrapper
+- Home: Dashboard
+- Schemes: List -> Detail -> Apply Form
+- Applications: My Applications -> Application Detail
+- Market, Weather, Notifications, Profile
+Filters noted on relevant screens to match app requirements.
+endlegend
+
+@enduml

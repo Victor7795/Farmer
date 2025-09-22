@@ -1,0 +1,11 @@
+@startsalt
+{+
+{T} weatherInfo
+^ Field ^ Type ^ Req ^ Constraints / Enum ^ Example ^
+| locationId | string | no | or district/state fields |  |
+| date | timestamp | yes | date granularity | 2025-09-18 |
+| forecast | string | yes |  | Light rain |
+| temperature | number | no | Celsius | 31.5 |
+| humidity | number | no | percent | 62 |
+}
+@endsalt

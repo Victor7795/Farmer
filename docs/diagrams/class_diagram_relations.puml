@@ -1,0 +1,123 @@
+@startuml
+skinparam classAttributeIconSize 0
+left to right direction
+hide empty methods
+
+'==================== CLASSES ====================
+class Location {
+  +locationId: string <<PK>>
+  +name: string
+  +district: string
+  +state: string
+  +latitude: double
+  +longitude: double
+  +getNearbyMarkets()
+  +getLocalWeather()
+}
+
+class Farmer {
+  +farmerId: string <<PK>>
+  +firstName: string
+  +lastName: string
+  +mobile: string
+  +aadhaar: string
+  +address: string
+  +landSize: double
+  +locationId: string <<FK>>
+  +register()
+  +updateProfile()
+  +applyForScheme(schemeId)
+  +viewApplications()
+}
+
+class Scheme {
+  +schemeId: string <<PK>>
+  +name: string
+  +department: string
+  +description: string
+  +eligibilityCriteria: string
+  +subsidyAmount: double
+  +startDate: date
+  +endDate: date
+  +viewDetails()
+  +checkEligibility(farmerId)
+  +getSchemeDocs()
+}
+
+class Application {
+  +applicationId: string <<PK>>
+  +farmerId: string <<FK>>
+  +schemeId: string <<FK>>
+  +submittedDate: datetime
+  +status: string
+  +documents: string[]
+  +verifiedBy: string <<FK>>
+  +verificationDate: datetime
+  +remarks: string
+  +submit()
+  +validate()
+  +cancel()
+  +trackStatus()
+  +updateStatus()
+}
+
+class VerificationOfficer {
+  +officerId: string <<PK>>
+  +name: string
+  +role: string
+  +verifyApplication(appId)
+  +rejectApplication(appId)
+}
+
+class MarketInfo {
+  +marketInfoId: string <<PK>>
+  +cropName: string
+  +locationId: string <<FK>>
+  +date: date
+  +price: double
+  +getPrice(crop, location, date)
+  +updatePrice()
+}
+
+class WeatherInfo {
+  +weatherInfoId: string <<PK>>
+  +locationId: string <<FK>>
+  +date: date
+  +forecast: string
+  +temperature: double
+  +humidity: double
+  +getForecast(location, date)
+  +updateForecast()
+}
+
+class NotificationService {
+  +sendSMS(mobile, message)
+  +sendPush(userId, message)
+  +sendEmail(email, message)
+}
+
+class PaymentGateway {
+  +processPayment(farmerBankDetails, amount)
+  +getPaymentStatus(txnId)
+}
+
+'==================== RELATIONSHIPS ====================
+' Location to Farmer/MarketInfo/WeatherInfo (1 to many)
+Location "1" -- "0..*" Farmer : located in >
+Location "1" -- "0..*" MarketInfo : market data >
+Location "1" -- "0..*" WeatherInfo : weather data >
+
+' Farmer to Application (1 to many)
+Farmer "1" -- "0..*" Application : submits >
+
+' Scheme to Application (1 to many)
+Scheme "1" -- "0..*" Application : applied for >
+
+' VerificationOfficer to Application (1 to many)
+VerificationOfficer "1" -- "0..*" Application : verifies >
+
+' Application uses external services (dependencies)
+Application ..> NotificationService : uses
+Application ..> PaymentGateway : uses
+
+@enduml

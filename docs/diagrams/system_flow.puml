@@ -1,0 +1,73 @@
+@startuml
+skinparam linetype ortho
+skinparam componentStyle rectangle
+
+title KhedutSahay – System Flow Diagram
+
+actor "Farmer" as U
+node "Mobile App (Flutter)" as App
+
+cloud "Firebase" {
+  [Firebase Auth] as Auth
+  database "Firestore" as FS
+  folder "Cloud Storage" as Storage
+  [FCM (Push)] as FCM
+  [Cloud Functions] as CF
+}
+
+rectangle "External Services" as Ext {
+  [Weather API] as WeatherAPI
+  [Market Prices API] as MarketAPI
+}
+
+rectangle "Admin / Backoffice" as AdminZone {
+  [Admin Console] as Admin
+}
+
+' ======== User to App ========
+U --> App : Use app
+
+' ======== Authentication ========
+App --> Auth : Login/Register\n(Email/Google/Phone)
+Auth --> App : User token / profile
+
+' ======== Primary Data Flows ========
+App --> FS : CRUD (users, schemes,\napplications, notifications,\nmarketInfo, weatherInfo)
+FS --> App : Realtime updates (listeners)
+
+App --> Storage : Upload documents\n(ID proofs, land records...)
+Storage --> App : File URLs
+
+' ======== Notifications ========
+FCM --> App : Push notifications
+CF --> FCM : Send notification\n(on events/status changes)
+
+' ======== Automations / Ingestion ========
+CF -down-> FS : Triggers on write\n(applications, notifications)
+CF --> FS : Enrich/update status\n(generate notifications)
+CF --> Storage : Optional validations
+
+' External data ingestion to Firestore via CF
+CF --> WeatherAPI : Fetch periodic forecast
+CF --> MarketAPI : Fetch market prices
+WeatherAPI --> CF : Forecast data
+MarketAPI --> CF : Price data
+CF --> FS : Upsert weatherInfo / marketInfo
+
+' ======== Admin Flows ========
+Admin --> FS : Manage schemes, departments\n(update metadata, years, eligibility)
+Admin --> Notifications : via FS triggers
+
+' ======== Collections Reference ========
+legend left
+Collections (per data dictionaries):
+- users: dd_users_salt.puml
+- schemes: dd_schemes_salt.puml
+- applications: dd_applications_salt.puml
+- notifications: dd_notifications_salt.puml
+- marketInfo: dd_marketInfo_salt.puml
+- weatherInfo: dd_weatherInfo_salt.puml
+- departments: dd_departments_salt.puml
+endlegend
+
+@enduml

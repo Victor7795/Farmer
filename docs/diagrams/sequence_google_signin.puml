@@ -1,0 +1,25 @@
+@startuml
+autonumber
+actor User as U
+participant "App UI" as UI
+participant "AuthService" as AS
+participant "GoogleSignIn (v7)" as GSI
+participant "FirebaseAuth" as FA
+database "Firestore" as FS
+
+U -> UI: Tap "Continue with Google"
+UI -> AS: signInWithGoogle()
+AS -> GSI: initialize() (once)
+AS -> GSI: authenticate()
+GSI --> AS: GoogleSignInAccount
+AS -> GSI: account.authentication
+GSI --> AS: idToken
+
+AS -> FA: signInWithCredential(GoogleAuthProvider.credential(idToken))
+FA --> AS: UserCredential
+
+AS -> FS: users/{uid} set/merge profile
+FS --> AS: OK
+AS --> UI: success (UserCredential)
+UI --> U: Navigate to Dashboard
+@enduml

@@ -1,0 +1,120 @@
+@startuml
+' Combined SALT tables for Data Dictionary (export to PNG/JPG)
+' Use PlantUML preview/export to generate images.
+
+' ========== 1) USERS ==========
+skinparam backgroundColor white
+
+salt
+{
+{T} 1. users
+^ Column Name ^ Data Type ^ Constraints ^
+| userId | string | Primary key (== Firebase uid) |
+| firstName | string | Not null |
+| lastName | string |  |
+| mobile | string | Not null, E.164 format |
+| aadhaar | string | Optional, mask in UI |
+| address | string |  |
+| language | string | Enum: en, hi, gu; Not null |
+| location.district | string |  |
+| location.state | string |  |
+| location.latitude | number |  |
+| location.longitude | number |  |
+| farmerProfile.landSize | number | Unit defined (acres/hectares) |
+| farmerProfile.crops | string[] |  |
+| providerIds | string[] |  |
+| createdAt | timestamp | Server set, Not null |
+| updatedAt | timestamp | Server set, Not null |
+}
+endsalt
+
+' ========== 2) DEPARTMENTS ==========
+salt
+{
+{T} 2. departments
+^ Column Name ^ Data Type ^ Constraints ^
+| name | string | Not null |
+| code | string | Not null, Unique |
+| contact | string |  |
+| active | boolean | Not null |
+}
+endsalt
+
+' ========== 3) SCHEMES ==========
+salt
+{
+{T} 3. schemes
+^ Column Name ^ Data Type ^ Constraints ^
+| title | string | Not null |
+| dept | string | Not null, ref departments.code |
+| eligibility | string | Not null |
+| benefits | string | Not null |
+| requiredDocuments | string[] | Not null |
+| status | string | Enum: active, inactive, archived; Not null |
+| year | number | Not null |
+| startDate | timestamp |  |
+| endDate | timestamp |  |
+| createdAt | timestamp | Server set, Not null |
+| updatedAt | timestamp | Server set, Not null |
+}
+endsalt
+
+' ========== 4) APPLICATIONS ==========
+salt
+{
+{T} 4. applications
+^ Column Name ^ Data Type ^ Constraints ^
+| userId | string | Not null, ref users/{uid} |
+| schemeId | string | Not null, ref schemes/{schemeId} |
+| dept | string | Not null, denorm from scheme |
+| year | number | Not null, denorm from scheme |
+| status | string | Enum: draft, submitted, under_review, verified, rejected, approved, disbursed; Not null |
+| formData | map | Not null; validated by UI |
+| documents | map[] | {name,url,type,size} |
+| history | map[] | {status,note,changedAt,changedBy} |
+| createdAt | timestamp | Server set, Not null |
+| updatedAt | timestamp | Server set, Not null |
+}
+endsalt
+
+' ========== 5) NOTIFICATIONS ==========
+salt
+{
+{T} 5. notifications
+^ Column Name ^ Data Type ^ Constraints ^
+| userId | string | Not null, ref users/{uid} |
+| type | string | Enum: system, application, advisory, alert; Not null |
+| title | string | Not null |
+| body | string | Not null |
+| target | map | {applicationId, schemeId} optional |
+| read | boolean | Default false, Not null |
+| createdAt | timestamp | Server set, Not null |
+}
+endsalt
+
+' ========== 6) MARKET INFO ==========
+salt
+{
+{T} 6. marketInfo
+^ Column Name ^ Data Type ^ Constraints ^
+| cropName | string | Not null |
+| locationId | string | Optional (or use district/state fields) |
+| date | timestamp | Not null (date granularity) |
+| price | number | Not null (unit: per quintal/kg) |
+}
+endsalt
+
+' ========== 7) WEATHER INFO ==========
+salt
+{
+{T} 7. weatherInfo
+^ Column Name ^ Data Type ^ Constraints ^
+| locationId | string | Optional (or use district/state fields) |
+| date | timestamp | Not null (date granularity) |
+| forecast | string | Not null |
+| temperature | number | Optional (Celsius) |
+| humidity | number | Optional (percent) |
+}
+endsalt
+
+@enduml

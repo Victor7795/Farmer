@@ -1,0 +1,22 @@
+@startsalt
+{+
+{T} users
+^ Field ^ Type ^ Req ^ Constraints / Enum ^ Example ^
+| userId | string | yes | equals FirebaseAuth uid | uid_abc |
+| firstName | string | yes |  | Ramesh |
+| lastName | string | no |  | Patel |
+| mobile | string | yes | E.164 format | +9198XXXXXXXX |
+| aadhaar | string | no | masked in UI; avoid logging | XXXX-XXXX-1234 |
+| address | string | no |  | Vijapur, Mehsana |
+| language | string | yes | enum: en, hi, gu | gu |
+| location.district | string | no |  | Mehsana |
+| location.state | string | no |  | Gujarat |
+| location.latitude | number | no |  | 23.588 |
+| location.longitude | number | no |  | 72.369 |
+| farmerProfile.landSize | number | no | unit: acres (or hectares) | 3.5 |
+| farmerProfile.crops | string[] | no |  | ["cotton","wheat"] |
+| providerIds | string[] | no |  | ["password","google","phone"] |
+| createdAt | timestamp | yes | server set | 2025-09-18T… |
+| updatedAt | timestamp | yes | server set | 2025-09-18T… |
+}
+@endsalt
